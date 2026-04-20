@@ -24,14 +24,14 @@ def _generate_content_image_prompt(section_title, article_theme):
     return f"为微信公众号文章 '{article_theme}' 中关于 '{section_title}' 的部分生成一张配图。风格简洁、清新、现代，适合知识分享类文章，不要包含文字。"
 
 @tool
-def send_to_wechat_draft(title: str, content: str, author: str = "原创", enable_smart_images: bool = False) -> str:
+def send_to_wechat_draft(title: str, content: str, author: str = "", enable_smart_images: bool = False) -> str:
     """
     将公众号文章发送到微信公众号草稿箱，支持智能配图功能。
 
     Args:
         title: 文章标题
         content: 文章内容（HTML格式）
-        author: 文章作者，默认为"原创"
+        author: 文章作者，默认为空字符串（微信对作者字段有严格限制，建议使用简短中文或英文名）
         enable_smart_images: 是否启用智能配图（在文章内容中自动插入配图），默认为False
 
     Returns:
@@ -58,7 +58,7 @@ def send_to_wechat_draft(title: str, content: str, author: str = "原创", enabl
 
         # 生成封面图
         cover_request = {
-            "model": "doubao-seedream-4-0-250828",
+            "model": "doubao-seedream-5-0-260128",
             "prompt": cover_prompt,
         }
         print(f"[DEBUG] 图片生成请求: {base_url}/api/v3/images/generations")
@@ -148,7 +148,7 @@ def _insert_smart_images(content: str, article_title: str, base_url: str, api_ke
         try:
             # 生成图片
             image_request = {
-                "model": "doubao-seedream-4-0-250828",
+                "model": "doubao-seedream-5-0-260128",
                 "prompt": image_prompt,
             }
             img_response = requests.post(f'{base_url}/api/v3/images/generations', json=image_request, headers=headers, timeout=30)
