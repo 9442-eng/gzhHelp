@@ -61,12 +61,24 @@ def send_to_wechat_draft(title: str, content: str, author: str = "原创", enabl
             "model": "doubao-seedream-4-0-250828",
             "prompt": cover_prompt,
         }
-        img_response = requests.post(f'{base_url}/api/v3/images/generations', json=cover_request, headers=headers, timeout=30)
-        img_response.raise_for_status()
-        img_data = img_response.json()
+        print(f"[DEBUG] 图片生成请求: {base_url}/api/v3/images/generations")
+        print(f"[DEBUG] 请求参数: {cover_request}")
+
+        try:
+            img_response = requests.post(f'{base_url}/api/v3/images/generations', json=cover_request, headers=headers, timeout=30)
+            print(f"[DEBUG] 响应状态码: {img_response.status_code}")
+            print(f"[DEBUG] 响应内容: {img_response.text[:500]}")
+            img_response.raise_for_status()
+            img_data = img_response.json()
+        except requests.exceptions.HTTPError as e:
+            error_detail = img_response.text if hasattr(img_response, 'text') else str(e)
+            return f"❌ 封面图生成失败\n\n错误详情: 图片生成接口返回错误\n状态码: {img_response.status_code}\n详细信息: {error_detail[:500]}\n\n建议：请检查图片生成模型配置，或选择不带图片发送。"
 
         if "error" in img_data:
-            raise Exception(f"封面图生成失败: {img_data['error']['message']}")
+            return f"❌ 封面图生成失败\n\n错误详情: {img_data.get('error', {}).get('message', '未知错误')}\n\n建议：请检查图片生成模型配置，或选择不带图片发送。"
+
+        if "data" not in img_data or len(img_data["data"]) == 0:
+            return f"❌ 封面图生成失败\n\n错误详情: 图片生成接口返回了空数据\n\n建议：请检查图片生成模型配置，或选择不带图片发送。"
 
         cover_url = img_data["data"][0]["url"]
 
